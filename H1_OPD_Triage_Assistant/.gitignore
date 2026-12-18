@@ -1,0 +1,31 @@
+# Competition exclusions (keep submission/H1_predictions.csv & .env.example tracked!)
+data/
+models/
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+env/
+node_modules/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Local runtime databases, logs & packaged archives
+*.db
+*.sqlite
+*.sqlite3
+*.jsonl
+*.log
+*.zip
+
+# Generated scratch / local evaluation outputs
+baseline_train_predictions.csv
+score_train.json
+audit_report.json
+PACK_README.md
+*.tmp
+.DS_Store
+Thumbs.db

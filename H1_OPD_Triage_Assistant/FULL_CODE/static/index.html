@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TriageGuard | Chandrapuri District Hospital OPD</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #121b2e;
+      --panel-2: #18233a;
+      --border: #273654;
+      --text: #e6edf7;
+      --muted: #93a4c3;
+      --accent: #38bdf8;
+      --l1: #ef4444;
+      --l2: #f97316;
+      --l3: #eab308;
+      --l4: #0ea5e9;
+      --l5: #10b981;
+      --abs: #a855f7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.45;
+    }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 12px 20px; background: #0f172a; border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand h1 { margin: 0; font-size: 1.15rem; letter-spacing: 0.3px; }
+    .pill {
+      display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.76rem;
+      font-weight: 600; background: rgba(56, 189, 248, 0.14); color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .ethics-pill {
+      background: rgba(16, 185, 129, 0.14); color: #34d399; border-color: rgba(16, 185, 129, 0.35);
+    }
+    nav { display: flex; gap: 8px; padding: 10px 20px; background: #0d1526; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+    .tab-btn {
+      background: var(--panel); color: var(--muted); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.85rem;
+    }
+    .tab-btn.active { background: var(--accent); color: #041222; border-color: var(--accent); }
+    main { padding: 16px 20px; max-width: 1480px; margin: 0 auto; }
+    .hidden { display: none !important; }
+    .grid-3 { display: grid; grid-template-columns: 1.05fr 1.15fr 0.9fr; gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 1100px) { .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1rem; color: #f1f5f9; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    .preset-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .preset-btn {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      padding: 6px 10px; border-radius: 6px; font-size: 0.76rem; cursor: pointer; text-align: left;
+    }
+    .preset-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .form-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    label { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    input, select, textarea {
+      width: 100%; background: #0a101d; color: var(--text); border: 1px solid var(--border);
+      border-radius: 7px; padding: 8px 10px; font-size: 0.88rem; font-family: inherit;
+    }
+    textarea { resize: vertical; min-height: 70px; }
+    .actions { display: flex; gap: 8px; margin-top: 12px; }
+    .btn-primary {
+      background: var(--accent); color: #041222; border: none; padding: 10px 16px; border-radius: 8px;
+      font-weight: 700; cursor: pointer; flex: 1; font-size: 0.92rem;
+    }
+    .btn-secondary {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      padding: 10px 14px; border-radius: 8px; font-weight: 600; cursor: pointer;
+    }
+    .btn-success {
+      background: #10b981; color: #032216; border: none; padding: 10px 14px; border-radius: 8px;
+      font-weight: 700; cursor: pointer; width: 100%;
+    }
+    .triage-banner {
+      padding: 14px 16px; border-radius: 10px; border: 2px solid var(--border); margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .lvl-1 { background: rgba(239,68,68,0.16); border-color: var(--l1); }
+    .lvl-2 { background: rgba(249,115,22,0.16); border-color: var(--l2); }
+    .lvl-3 { background: rgba(234,179,8,0.14); border-color: var(--l3); }
+    .lvl-4 { background: rgba(14,165,233,0.14); border-color: var(--l4); }
+    .lvl-5 { background: rgba(16,185,129,0.14); border-color: var(--l5); }
+    .lvl-ABSTAIN { background: rgba(168,85,247,0.16); border-color: var(--abs); }
+    .triage-big { font-size: 1.45rem; font-weight: 800; }
+    .sub-box {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px 12px; margin-bottom: 10px;
+    }
+    .sub-box h3 { margin: 0 0 6px; font-size: 0.84rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .rule-item {
+      padding: 8px 10px; border-radius: 6px; background: rgba(239, 68, 68, 0.14);
+      border-left: 4px solid var(--l1); margin-bottom: 6px; font-size: 0.84rem;
+    }
+    .rule-amber { background: rgba(234, 179, 8, 0.12); border-left-color: var(--l3); }
+    .alert-item {
+      padding: 7px 10px; border-radius: 6px; background: rgba(56, 189, 248, 0.12);
+      border-left: 3px solid var(--accent); margin-bottom: 6px; font-size: 0.82rem;
+    }
+    .rf-badge {
+      display: inline-block; padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 700;
+      background: rgba(249, 115, 22, 0.2); color: #fdba74; border: 1px solid rgba(249, 115, 22, 0.5);
+      margin: 2px 4px 2px 0;
+    }
+    .prob-row { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; margin: 4px 0; }
+    .prob-track { flex: 1; height: 8px; background: #0a101d; border-radius: 4px; overflow: hidden; }
+    .prob-fill { height: 100%; background: var(--accent); }
+    .vitals-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .vital-chip { background: #0a101d; border: 1px solid var(--border); border-radius: 8px; padding: 8px; text-align: center; }
+    .vital-chip .val { font-size: 1rem; font-weight: 700; }
+    .vital-chip .lbl { font-size: 0.72rem; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+    @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .kpi .num { font-size: 1.45rem; font-weight: 800; color: var(--accent); }
+    .kpi .cap { font-size: 0.78rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>TriageGuard &mdash; Chandrapuri District Hospital OPD</h1>
+      <span class="pill">ZENITH '26 &bull; Track HC-01</span>
+    </div>
+    <div>
+      <span class="pill ethics-pill">Clinician-Assisting Decision Support &bull; Nurse Override Always Enabled</span>
+    </div>
+  </header>
+
+  <nav>
+    <button class="tab-btn active" onclick="switchTab('desk', this)">Nurse Workstation (&lt;60s)</button>
+    <button class="tab-btn" onclick="switchTab('impact', this)">Wait-Time Impact &amp; Benchmarks</button>
+    <button class="tab-btn" onclick="switchTab('sensor', this)">ESP32 Sensor Bridge (Day 3)</button>
+    <button class="tab-btn" onclick="switchTab('audit', this)">Clinical Audit Trail</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: NURSE DESK -->
+    <section id="tab-desk" class="grid-3">
+      <!-- LEFT: INTAKE -->
+      <div class="card">
+        <h2>1. Rapid Patient Intake (~30s)</h2>
+        <div class="preset-bar" id="presetBar"></div>
+        <div class="form-grid">
+          <div><label>Visit ID</label><input id="visit_id" value="OPD-LIVE-001" /></div>
+          <div><label>Age (Years)</label><input id="age_years" type="number" min="0" max="120" value="45" /></div>
+          <div><label>Age Months (&lt;2y)</label><input id="age_months" type="number" min="0" max="23" placeholder="blank if >=2y" /></div>
+        </div>
+        <div class="form-grid" style="margin-top:8px;">
+          <div>
+            <label>Sex</label>
+            <select id="sex"><option value="M">M</option><option value="F">F</option><option value="Other">Other</option></select>
+          </div>
+          <div>
+            <label>Pregnant (F 15–49)</label>
+            <select id="pregnant"><option value="">N/A</option><option value="N">N</option><option value="Y">Y</option><option value="unknown">unknown</option></select>
+          </div>
+          <div>
+            <label>Arrival Mode</label>
+            <select id="arrival_mode">
+              <option value="walk-in">walk-in</option>
+              <option value="brought by family">brought by family</option>
+              <option value="ambulance-referred">ambulance-referred</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid" style="margin-top:8px;">
+          <div><label>BP Systolic (mmHg)</label><input id="bp_systolic" type="number" placeholder="e.g. 120" /></div>
+          <div><label>BP Diastolic (mmHg)</label><input id="bp_diastolic" type="number" placeholder="e.g. 80" /></div>
+          <div><label>Pulse (/min)</label><input id="pulse_bpm" type="number" placeholder="e.g. 88" /></div>
+        </div>
+        <div class="form-grid-2" style="margin-top:8px;">
+          <div><label>Temp (&deg;C or &deg;F auto-cleaned)</label><input id="temp_c" type="number" step="0.1" placeholder="e.g. 37.2 or 101.4" /></div>
+          <div><label>SpO2 (%)</label><input id="spo2_pct" type="number" placeholder="e.g. 98" /></div>
+        </div>
+        <div style="margin-top:8px;">
+          <label>Chief Complaint (English / Hinglish / Devanagari / Regional)</label>
+          <textarea id="chief_complaint" placeholder="e.g. 3 din se bukhar, saans lene mein dikkat..."></textarea>
+        </div>
+        <div class="form-grid-2" style="margin-top:8px;">
+          <div><label>Known Conditions</label><input id="known_conditions" placeholder="e.g. T2DM; HTN" /></div>
+          <div><label>Current Medications</label><input id="current_medications" placeholder="e.g. metformin; atenolol" /></div>
+        </div>
+        <div class="actions">
+          <button class="btn-primary" onclick="runTriage()">Assess Patient Now (Ctrl+Enter)</button>
+          <button class="btn-secondary" onclick="clearForm()">Clear</button>
+        </div>
+      </div>
+
+      <!-- CENTER: EXPLAINABLE DECISION -->
+      <div class="card">
+        <h2>2. Triage Decision &amp; Safety Explainability</h2>
+        <div id="resultEmpty" style="color:var(--muted); padding:24px 0; text-align:center;">
+          Select a demo preset or enter patient vitals &amp; complaint, then click <strong>Assess Patient Now</strong>.
+        </div>
+        <div id="resultPanel" class="hidden">
+          <div id="triageBanner" class="triage-banner">
+            <div>
+              <div class="triage-big" id="resLevelText">LEVEL 2 &mdash; EMERGENT</div>
+              <div style="font-size:0.86rem; color:var(--muted);" id="resTargetWait"></div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-weight:700; font-size:1.02rem;" id="resDeptText">Emergency/Casualty</div>
+              <div style="font-size:0.78rem; color:var(--muted);" id="resMetaText"></div>
+            </div>
+          </div>
+
+          <div class="sub-box">
+            <h3>Mandatory Section 8 Hard-Coded Vital Rules</h3>
+            <div id="sec8Box" style="font-size:0.84rem; color:var(--muted);">No critical vital overrides triggered.</div>
+          </div>
+
+          <div class="sub-box">
+            <h3>Sanitized Vitals &amp; Data Quality</h3>
+            <div class="vitals-strip" id="vitalsStrip"></div>
+          </div>
+
+          <div class="sub-box">
+            <h3>Medication-Vital Cross-Checks &amp; Clinical Alerts</h3>
+            <div id="alertsBox" style="font-size:0.83rem; color:var(--muted);">None</div>
+          </div>
+
+          <div class="sub-box">
+            <h3>Detected Red Flags &amp; Triage Level Probabilities</h3>
+            <div id="rfBox" style="margin-bottom:8px;"></div>
+            <div id="probBars"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: NURSE OVERRIDE & AUDIT -->
+      <div class="card">
+        <h2>3. Clinician Confirmation / Override</h2>
+        <div class="sub-box" style="font-size:0.82rem; color:#a7f3d0; border-color:rgba(16,185,129,0.4);">
+          <strong>Human-in-the-Loop Responsibility:</strong> TriageGuard assists the OPD nurse. Critical overrides and red flags are advisory safety guardrails—confirm or override below before routing.
+        </div>
+        <div style="margin-top:10px;">
+          <label>Attending Nurse ID</label>
+          <input id="nurse_id" value="Nurse_Desk_01" />
+        </div>
+        <div style="margin-top:8px;">
+          <label>Final Confirmed Triage Level</label>
+          <select id="final_triage_level">
+            <option value="1">1 - Resuscitation (Immediate)</option>
+            <option value="2">2 - Emergent (&le;10-15 min)</option>
+            <option value="3">3 - Urgent (&le;30-60 min)</option>
+            <option value="4" selected>4 - Less Urgent (&le;2 h)</option>
+            <option value="5">5 - Non-Urgent (Routine)</option>
+            <option value="ABSTAIN">ABSTAIN (Send to Nurse Desk Now)</option>
+          </select>
+        </div>
+        <div style="margin-top:8px;">
+          <label>Final Routed Department</label>
+          <select id="final_department"></select>
+        </div>
+        <div style="margin-top:8px;">
+          <label>Override Reason (required if changing AI/Rule suggestion)</label>
+          <select id="override_reason">
+            <option value="Agreed with TriageGuard">Agreed with TriageGuard</option>
+            <option value="Visible respiratory/circulatory distress">Visible respiratory/circulatory distress</option>
+            <option value="Vital re-check normal (artifact corrected)">Vital re-check normal (artifact corrected)</option>
+            <option value="Patient clarified symptoms in person">Patient clarified symptoms in person</option>
+            <option value="Senior doctor directed escalation">Senior doctor directed escalation</option>
+          </select>
+        </div>
+        <div style="margin-top:12px;">
+          <button class="btn-success" onclick="submitAudit()">Confirm &amp; Log Decision to Audit Trail</button>
+        </div>
+        <div id="auditStatus" style="margin-top:8px; font-size:0.82rem; color:#34d399;"></div>
+        <div style="margin-top:14px;">
+          <label>Latest Logged Decisions</label>
+          <div id="miniAudit" style="font-size:0.78rem; color:var(--muted);">No decisions logged yet in this session.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: WAIT-TIME IMPACT & BENCHMARKS -->
+    <section id="tab-impact" class="hidden">
+      <div class="kpi-grid" id="benchKpis"></div>
+      <div class="grid-2">
+        <div class="card">
+          <h2>Stretch Goal: OPD Wait-Time Reduction (data/arrival_log.csv)</h2>
+          <p style="font-size:0.84rem; color:var(--muted); margin-top:0;">
+            2-Doctor discrete-event simulation across all 30,327 visits (38 OPD days). Simulator FCFS fidelity error vs. logged <code>fcfs_consult_start_ts</code>: <strong id="simMae">-</strong> min.
+          </p>
+          <table id="waitTable">
+            <thead>
+              <tr><th>Patient Cohort</th><th>FCFS Mean / Median / P90</th><th>TriageGuard Mean / Median / P90</th><th>Impact</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2>Evaluation Breakdown (5-Fold OOF vs. Baseline)</h2>
+          <table id="benchTable">
+            <thead>
+              <tr><th>Metric (evaluate.py)</th><th>Rule Baseline</th><th>TriageGuard Phase 1</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ESP32 SENSOR BRIDGE -->
+    <section id="tab-sensor" class="hidden">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Day-3 ESP32 / Arduino Physiological Sensor Bridge</h2>
+          <p style="font-size:0.84rem; color:var(--muted); margin-top:0;">
+            Routes live Temperature, Heart Rate, and SpO2 frames through <code>HardwareSensorAdapter</code> into the exact same vital sanitizer, Section 8 override layer, and <code>TriageEngine</code>.
+          </p>
+          <div class="form-grid-2">
+            <div><label>Serial / Bluetooth COM Port (optional)</label><input id="hw_port" placeholder="e.g. COM4 (leave blank to simulate)" /></div>
+            <div><label>Baud Rate</label><input id="hw_baud" type="number" value="115200" /></div>
+          </div>
+          <div style="margin-top:10px;">
+            <label>Simulated Sensor Frame (JSON or CSV when no USB board attached)</label>
+            <input id="hw_frame" value='{"temp_c": 38.7, "pulse_bpm": 138, "spo2_pct": 88}' />
+          </div>
+          <div class="preset-bar" style="margin-top:8px;">
+            <button class="preset-btn" onclick="setSensorFrame('{&quot;temp_c&quot;: 38.7, &quot;pulse_bpm&quot;: 138, &quot;spo2_pct&quot;: 88}')">Critical SpO2=88% + HR=138</button>
+            <button class="preset-btn" onclick="setSensorFrame('TEMP:102.4,HR:116,SPO2:83')">CSV °F + SpO2=83% (L1)</button>
+            <button class="preset-btn" onclick="setSensorFrame('{&quot;temp_c&quot;: -1, &quot;pulse_bpm&quot;: 999, &quot;spo2_pct&quot;: 0}')">Sensor Fault / Fallback Test</button>
+          </div>
+          <div style="margin-top:10px;">
+            <label>Patient Context (synced from Nurse Desk intake)</label>
+            <button class="btn-primary" onclick="runHardwareTriage()">Ingest Sensor Frame &amp; Run Triage</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Live Sensor Ingestion Result</h2>
+          <pre id="hwOutput" style="background:#0a101d; padding:12px; border-radius:8px; overflow:auto; max-height:420px; font-size:0.8rem;">Click "Ingest Sensor Frame & Run Triage" to test HardwareSensorAdapter.</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: AUDIT TRAIL -->
+    <section id="tab-audit" class="hidden">
+      <div class="card">
+        <h2>Clinical Audit Log (Human-in-the-Loop Decisions)</h2>
+        <table>
+          <thead>
+            <tr><th>Time (UTC)</th><th>Visit ID</th><th>Nurse</th><th>System</th><th>Final</th><th>Overridden?</th><th>Reason</th><th>Rules</th></tr>
+          </thead>
+          <tbody id="auditTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let lastResult = null;
+    let presets = [];
+    const TARGET_WAITS = {
+      "1": "IMMEDIATE life-saving resuscitation",
+      "2": "Target doctor review <= 10-15 min",
+      "3": "Target doctor review <= 30-60 min",
+      "4": "Target doctor review <= 2 hours",
+      "5": "Routine OPD queue",
+      "ABSTAIN": "Cannot assess safely — send to nurse desk now"
+    };
+
+    function switchTab(name, btn) {
+      document.querySelectorAll("main > section").forEach(s => s.classList.add("hidden"));
+      document.getElementById("tab-" + name).classList.remove("hidden");
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      if (name === "audit") loadAudit();
+      if (name === "impact") loadBenchmarks();
+    }
+
+    function readIntakeForm() {
+      const numOrNull = id => {
+        const v = document.getElementById(id).value.trim();
+        return v === "" ? null : Number(v);
+      };
+      return {
+        visit_id: document.getElementById("visit_id").value.trim() || "OPD-LIVE-001",
+        arrival_ts: new Date().toISOString().slice(0, 19),
+        age_years: numOrNull("age_years") ?? 0,
+        age_months: numOrNull("age_months"),
+        sex: document.getElementById("sex").value,
+        pregnant: document.getElementById("pregnant").value,
+        arrival_mode: document.getElementById("arrival_mode").value,
+        bp_systolic: numOrNull("bp_systolic"),
+        bp_diastolic: numOrNull("bp_diastolic"),
+        pulse_bpm: numOrNull("pulse_bpm"),
+        temp_c: numOrNull("temp_c"),
+        spo2_pct: numOrNull("spo2_pct"),
+        chief_complaint: document.getElementById("chief_complaint").value,
+        known_conditions: document.getElementById("known_conditions").value,
+        current_medications: document.getElementById("current_medications").value
+      };
+    }
+
+    function applyPreset(p) {
+      const r = p.record;
+      document.getElementById("visit_id").value = r.visit_id || "";
+      document.getElementById("age_years").value = r.age_years ?? 0;
+      document.getElementById("age_months").value = r.age_months ?? "";
+      document.getElementById("sex").value = r.sex || "M";
+      document.getElementById("pregnant").value = r.pregnant || "";
+      document.getElementById("arrival_mode").value = r.arrival_mode || "walk-in";
+      document.getElementById("bp_systolic").value = r.bp_systolic ?? "";
+      document.getElementById("bp_diastolic").value = r.bp_diastolic ?? "";
+      document.getElementById("pulse_bpm").value = r.pulse_bpm ?? "";
+      document.getElementById("temp_c").value = r.temp_c ?? "";
+      document.getElementById("spo2_pct").value = r.spo2_pct ?? "";
+      document.getElementById("chief_complaint").value = r.chief_complaint || "";
+      document.getElementById("known_conditions").value = r.known_conditions || "";
+      document.getElementById("current_medications").value = r.current_medications || "";
+      runTriage();
+    }
+
+    function clearForm() {
+      ["age_months","bp_systolic","bp_diastolic","pulse_bpm","temp_c","spo2_pct","chief_complaint","known_conditions","current_medications"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      document.getElementById("visit_id").value = "OPD-LIVE-" + Math.floor(100 + Math.random() * 899);
+    }
+
+    async function runTriage() {
+      const payload = readIntakeForm();
+      const resp = await fetch("/api/triage", {
+        method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload)
+      });
+      const res = await resp.json();
+      renderResult(res);
+    }
+
+    function renderResult(res) {
+      lastResult = res;
+      document.getElementById("resultEmpty").classList.add("hidden");
+      document.getElementById("resultPanel").classList.remove("hidden");
+      document.getElementById("auditStatus").textContent = "";
+
+      const lvl = String(res.triage_level);
+      const banner = document.getElementById("triageBanner");
+      banner.className = "triage-banner lvl-" + lvl;
+      document.getElementById("resLevelText").textContent = lvl === "ABSTAIN" ? "ABSTAIN (Send to Nurse)" : "LEVEL " + lvl;
+      document.getElementById("resTargetWait").textContent = TARGET_WAITS[lvl] || "";
+      document.getElementById("resDeptText").textContent = res.department || "Nurse Re-Assessment";
+      document.getElementById("resMetaText").textContent =
+        `Conf: ${(res.confidence * 100).toFixed(0)}% | ${res.decision_reason} | ${res.inference_ms || "-"} ms`;
+
+      // Section 8 rules
+      const sec8 = document.getElementById("sec8Box");
+      const crit = res.triggered_critical_rules || [];
+      const amb = res.triggered_amber_rules || [];
+      if (crit.length === 0 && amb.length === 0) {
+        sec8.innerHTML = `<span style="color:var(--muted);">No Section 8 critical/amber vital rules triggered.</span>`;
+      } else {
+        sec8.innerHTML = crit.map(r => `<div class="rule-item"><strong>[${r.rule_id}]</strong> ${r.explanation}</div>`).join("") +
+          amb.map(r => `<div class="rule-item rule-amber"><strong>[${r.rule_id}]</strong> ${r.explanation}</div>`).join("");
+      }
+
+      // Sanitized vitals
+      const cv = res.cleaned_vitals || {};
+      const fmtBP = (cv.sbp != null && cv.dbp != null) ? `${Math.round(cv.sbp)}/${Math.round(cv.dbp)}` : (cv.sbp != null ? `${Math.round(cv.sbp)}/?` : "Missing");
+      document.getElementById("vitalsStrip").innerHTML = `
+        <div class="vital-chip"><div class="val">${fmtBP}</div><div class="lbl">BP (${cv.bp_status})</div></div>
+        <div class="vital-chip"><div class="val">${cv.hr != null ? Math.round(cv.hr) : "Missing"}</div><div class="lbl">Pulse (${cv.hr_status})</div></div>
+        <div class="vital-chip"><div class="val">${cv.temp_c != null ? cv.temp_c + " °C" : "Missing"}</div><div class="lbl">Temp (${cv.temp_status})</div></div>
+        <div class="vital-chip"><div class="val">${cv.spo2 != null ? Math.round(cv.spo2) + "%" : "Missing"}</div><div class="lbl">SpO2 (${cv.spo2_status})</div></div>
+      `;
+
+      // Alerts
+      const alerts = res.clinical_alerts || [];
+      document.getElementById("alertsBox").innerHTML = alerts.length
+        ? alerts.map(a => `<div class="alert-item">${a}</div>`).join("")
+        : `<span style="color:var(--muted);">No masking or sanitization anomalies flagged.</span>`;
+
+      // Red flags & Probabilities
+      const rfs = res.red_flags || [];
+      document.getElementById("rfBox").innerHTML = rfs.length
+        ? rfs.map(c => `<span class="rf-badge">${c}</span>`).join("")
+        : `<span style="color:var(--muted); font-size:0.82rem;">No red-flag codes above threshold.</span>`;
+
+      const probs = res.level_probabilities || {};
+      document.getElementById("probBars").innerHTML = ["1","2","3","4","5"].map(k => {
+        const pct = Math.round((probs[k] || 0) * 100);
+        return `<div class="prob-row"><span style="width:42px;">Lvl ${k}</span><div class="prob-track"><div class="prob-fill" style="width:${pct}%"></div></div><span style="width:36px; text-align:right;">${pct}%</span></div>`;
+      }).join("");
+
+      // Sync right-hand nurse confirmation controls
+      document.getElementById("final_triage_level").value = lvl;
+      document.getElementById("final_department").value = res.department || "";
+    }
+
+    async function submitAudit() {
+      if (!lastResult) return;
+      const finalLvl = document.getElementById("final_triage_level").value;
+      const finalDept = document.getElementById("final_department").value;
+      const sysLvl = String(lastResult.triage_level);
+      const overridden = (finalLvl !== sysLvl) || (finalDept !== (lastResult.department || ""));
+      const payload = {
+        visit_id: lastResult.visit_id,
+        nurse_id: document.getElementById("nurse_id").value.trim() || "Nurse_Desk_01",
+        source_type: lastResult.source_type || "nurse_ui",
+        system_triage_level: sysLvl,
+        system_department: lastResult.department || "",
+        system_red_flags: lastResult.red_flags || [],
+        triggered_rule_ids: (lastResult.triggered_critical_rules || []).map(r => r.rule_id),
+        final_triage_level: finalLvl,
+        final_department: finalLvl === "ABSTAIN" ? "" : finalDept,
+        overridden: overridden,
+        override_reason: document.getElementById("override_reason").value,
+        confidence: lastResult.confidence,
+        decision_reason: lastResult.decision_reason
+      };
+      const resp = await fetch("/api/audit", {
+        method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload)
+      });
+      const out = await resp.json();
+      if (out.ok) {
+        document.getElementById("auditStatus").textContent =
+          `Logged ${payload.visit_id} -> Level ${payload.final_triage_level} (${overridden ? "OVERRIDDEN" : "CONFIRMED"}).`;
+        loadAudit();
+      }
+    }
+
+    async function loadAudit() {
+      const resp = await fetch("/api/audit");
+      const data = await resp.json();
+      const entries = data.entries || [];
+      document.getElementById("miniAudit").innerHTML = entries.slice(0, 4).map(e =>
+        `<div>${e.visit_id}: Sys <strong>${e.system_triage_level}</strong> &rarr; Final <strong>${e.final_triage_level}</strong> ${e.overridden ? "(Overridden)" : ""}</div>`
+      ).join("") || "No decisions logged yet.";
+
+      document.getElementById("auditTableBody").innerHTML = entries.map(e => `
+        <tr>
+          <td>${e.logged_at_utc}</td><td>${e.visit_id}</td><td>${e.nurse_id}</td>
+          <td>${e.system_triage_level} / ${e.system_department || "-"}</td>
+          <td><strong>${e.final_triage_level}</strong> / ${e.final_department || "-"}</td>
+          <td>${e.overridden ? "YES" : "No"}</td><td>${e.override_reason}</td>
+          <td>${(e.triggered_rule_ids || []).join(", ") || "-"}</td>
+        </tr>
+      `).join("");
+    }
+
+    async function loadBenchmarks() {
+      const resp = await fetch("/api/benchmarks");
+      const b = await resp.json();
+      const tg = b.triageguard_oof || {};
+      const bl = b.baseline_train || {};
+      const wt = b.wait_time_impact || {};
+      const em = wt.train_true_emergencies || {};
+      const fcfs = em.fcfs_logged || {};
+      const prio = em.triageguard_priority || {};
+
+      document.getElementById("benchKpis").innerHTML = `
+        <div class="kpi"><div class="num">${(tg.primary_score || 0).toFixed(4)}</div><div class="cap">OOF Primary Score (vs ${(bl.primary_score || 0).toFixed(4)} baseline)</div></div>
+        <div class="kpi"><div class="num">${((tg.emergency_recall || 0)*100).toFixed(2)}%</div><div class="cap">Emergency Recall (${tg.n_true_emergencies - tg.n_missed_emergencies}/${tg.n_true_emergencies} caught)</div></div>
+        <div class="kpi"><div class="num">${prio.mean_min ?? "-"} min</div><div class="cap">Emergency Mean Wait (down from ${fcfs.mean_min ?? "-"} min FCFS)</div></div>
+        <div class="kpi"><div class="num">${em.mean_wait_reduction_pct ?? "-"}%</div><div class="cap">Emergency Wait-Time Reduction</div></div>
+      `;
+
+      document.getElementById("simMae").textContent = wt.fcfs_simulator_mae_vs_logged_min ?? "-";
+
+      const fmtW = w => w ? `${w.mean_min}m / ${w.median_min}m / ${w.p90_min}m` : "-";
+      const cohorts = [
+        ["True Emergencies (Train, n=" + (fcfs.n || "-") + ")", wt.train_true_emergencies],
+        ["Level 1 Resuscitation", wt.train_level1_resuscitation],
+        ["Level 2 Emergent", wt.train_level2_emergent],
+        ["Non-Emergencies (Levels 3-5)", wt.train_non_emergencies],
+        ["Test Predicted Emergencies", wt.test_predicted_emergencies]
+      ];
+      document.querySelector("#waitTable tbody").innerHTML = cohorts.map(([lbl, obj]) => {
+        if (!obj) return "";
+        const f = obj.fcfs_logged, p = obj.triageguard_priority;
+        const diffNum = (f && p) ? (f.mean_min - p.mean_min) : null;
+        const impactTxt = diffNum == null ? "-" : (diffNum >= 0 ? "-" + diffNum.toFixed(2) + "m" : "+" + Math.abs(diffNum).toFixed(2) + "m");
+        return `<tr><td>${lbl}</td><td>${fmtW(f)}</td><td><strong>${fmtW(p)}</strong></td><td>${impactTxt}</td></tr>`;
+      }).join("");
+
+      const rows = [
+        ["primary_score", bl.primary_score, tg.primary_score],
+        ["emergency_recall", bl.emergency_recall, tg.emergency_recall],
+        ["normalised_safety_score", bl.normalised_safety_score, tg.normalised_safety_score],
+        ["department_accuracy", bl.department_accuracy, tg.department_accuracy],
+        ["red_flag_micro_f1", bl.red_flag_micro_f1, tg.red_flag_micro_f1],
+        ["n_missed_emergencies", bl.n_missed_emergencies, tg.n_missed_emergencies],
+        ["team_cost (ref 31,982)", bl.team_cost, tg.team_cost]
+      ];
+      document.querySelector("#benchTable tbody").innerHTML = rows.map(([k, v1, v2]) =>
+        `<tr><td>${k}</td><td>${v1 ?? "-"}</td><td><strong>${v2 ?? "-"}</strong></td></tr>`
+      ).join("");
+    }
+
+    function setSensorFrame(s) {
+      document.getElementById("hw_frame").value = s;
+    }
+
+    async function runHardwareTriage() {
+      const ctx = readIntakeForm();
+      const payload = {
+        port: document.getElementById("hw_port").value.trim(),
+        baudrate: Number(document.getElementById("hw_baud").value || 115200),
+        simulated_frame: document.getElementById("hw_frame").value,
+        patient_context: ctx,
+        fallback_vitals: { bp_systolic: ctx.bp_systolic, bp_diastolic: ctx.bp_diastolic, pulse_bpm: ctx.pulse_bpm, temp_c: ctx.temp_c, spo2_pct: ctx.spo2_pct }
+      };
+      const resp = await fetch("/api/sensor/triage", {
+        method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload)
+      });
+      const res = await resp.json();
+      document.getElementById("hwOutput").textContent = JSON.stringify(res, null, 2);
+      renderResult(res);
+    }
+
+    document.addEventListener("keydown", e => {
+      if (e.ctrlKey && e.key === "Enter") runTriage();
+    });
+
+    (async function init() {
+      const [hResp, pResp] = await Promise.all([fetch("/api/health"), fetch("/api/presets")]);
+      const health = await hResp.json();
+      const deptSel = document.getElementById("final_department");
+      deptSel.innerHTML = `<option value="">(Empty - ABSTAIN only)</option>` +
+        (health.departments || []).map(d => `<option value="${d}">${d}</option>`).join("");
+
+      const pData = await pResp.json();
+      presets = pData.presets || [];
+      document.getElementById("presetBar").innerHTML = presets.map((p, idx) =>
+        `<button class="preset-btn" onclick="applyPreset(presets[${idx}])">${p.label}</button>`
+      ).join("");
+
+      await loadBenchmarks();
+      await loadAudit();
+    })();
+  </script>
+</body>
+</html>
